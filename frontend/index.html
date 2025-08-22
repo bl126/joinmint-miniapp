@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JoinMint Verification</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      text-align: center; 
+      margin-top: 100px; 
+      background: #f0f4f8;
+      color: #333;
+    }
+    input, button { 
+      font-size: 18px; 
+      padding: 10px; 
+      margin: 5px; 
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    #dashboard { display: none; }
+    #feedback { color: red; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <div id="verification">
+    <h1>Welcome to JoinMint 🚀</h1>
+    <p>Solve this to verify you're human:</p>
+    <p id="question"></p>
+    <input type="number" id="answer" placeholder="Your answer">
+    <button onclick="checkAnswer()">Submit</button>
+    <p id="feedback"></p>
+  </div>
+
+  <div id="dashboard">
+    <h1>Tasks Dashboard</h1>
+    <p>Here you will see channels to join and earn TON.</p>
+    <ul id="taskList">
+      <li>Sample Channel 1</li>
+      <li>Sample Channel 2</li>
+      <li>Sample Channel 3</li>
+    </ul>
+  </div>
+
+  <!-- Telegram Web App JS -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+
+    // Generate simple math question
+    const a = Math.floor(Math.random()*10);
+    const b = Math.floor(Math.random()*10);
+    document.getElementById('question').innerText = `${a} + ${b} = ?`;
+
+    function checkAnswer() {
+      const userAnswer = parseInt(document.getElementById('answer').value);
+      if(userAnswer === a + b){
+        // Send Telegram user info to backend
+        fetch("http://localhost:3000/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            telegramId: tg.initDataUnsafe.user.id,
+            name: tg.initDataUnsafe.user.first_name
+          })
+        })
+        .then(res => res.json())
+        .then(data => {
+          console.log("Backend Response:", data);
+        })
+        .catch(err => console.error(err));
+
+        // Show dashboard
+        document.getElementById('verification').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+      } else {
+        document.getElementById('feedback').innerText = "Incorrect, try again!";
+      }
+    }
+  </script>
+
+</body>
+</html>
